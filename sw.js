@@ -1,101 +1,50 @@
-/* Vineys Reader service worker
- * Bump CACHE_VERSION every time you upload a new index.html / manuscript.
- * Pages (index.html, buy.html) are fetched network-first, so readers get the
- * newest book whenever they are online, and the cached copy when they are not.
- */
-const CACHE_VERSION = "vineys-2026-12-03-b1";
-const CACHE_NAME = CACHE_VERSION;
-
-const CORE_ASSETS = [
-  "./",
-  "index.html",
-  "buy.html",
-  "manifest.json",
-  "cover.jpg",
-  "cover3d.jpg",
-  "articles.json",
-  "icons/favicon-16.png",
-  "icons/favicon-32.png",
-  "icons/apple-touch-icon.png"
-];
-
-// Never cached, never served from cache (admin tool and payment checks)
-const NEVER_CACHE = ["keygen.html", "add-article.html"];
+/* Vineys Reader service worker.
+   Network-first for the reader page prevents an old cached index.html from
+   keeping the app stuck on an outdated version. Other requests (including
+   keys.json and the payment verification endpoint) pass straight to network.
+*/
+const CACHE_NAME = "vineys-reader-shell-v2";
+const BASE_URL = new URL("./", self.registration.scope);
+const INDEX_URL = new URL("index.html", BASE_URL).href;
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) =>
-      // Add one by one so a missing file can't break the whole install
-      Promise.all(CORE_ASSETS.map((url) => cache.add(url).catch(() => null)))
-    ).then(() => self.skipWaiting())
-  );
+  self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    await Promise.all(names
+      .filter((name) => name.startsWith("vineys-reader-") && name !== CACHE_NAME)
+      .map((name) => caches.delete(name)));
+    await self.clients.claim();
+  })());
 });
-
-function isFontRequest(url) {
-  return url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com";
-}
-
-function networkFirst(request) {
-  return fetch(request)
-    .then((response) => {
-      if (response && response.ok) {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-      }
-      return response;
-    })
-    .catch(() =>
-      caches.match(request, { ignoreSearch: true }).then((hit) => hit || caches.match("index.html"))
-    );
-}
-
-function staleWhileRevalidate(request) {
-  return caches.match(request).then((hit) => {
-    const fresh = fetch(request)
-      .then((response) => {
-        if (response && (response.ok || response.type === "opaque")) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-        }
-        return response;
-      })
-      .catch(() => hit);
-    return hit || fresh;
-  });
-}
 
 self.addEventListener("fetch", (event) => {
   const request = event.request;
-  if (request.method !== "GET") return; // payment/verify POSTs go straight to the network
-
   const url = new URL(request.url);
 
-  if (isFontRequest(url)) {
-    event.respondWith(staleWhileRevalidate(request));
+  // Only handle page navigations to this reader's own origin.
+  if (request.method !== "GET" || request.mode !== "navigate" || url.origin !== self.location.origin) {
     return;
   }
 
-  if (url.origin !== self.location.origin) return; // payment worker etc.: untouched
-
-  if (NEVER_CACHE.some((name) => url.pathname.endsWith("/" + name) || url.pathname === "/" + name)) {
-    return; // let the browser handle it normally
-  }
-
-  const isPage = request.mode === "navigate" ||
-    url.pathname.endsWith(".html") || url.pathname.endsWith("/") || url.pathname.endsWith("manifest.json") ||
-    url.pathname.endsWith("articles.json");
-
-  event.respondWith(isPage ? networkFirst(request) : staleWhileRevalidate(request));
-});
-
-self.addEventListener("message", (event) => {
-  if (event.data === "skipWaiting") self.skipWaiting();
+  event.respondWith((async () => {
+    try {
+      const response = await fetch(request, { cache: "no-store" });
+      if (response && response.ok) {
+        const cache = await caches.open(CACHE_NAME);
+        await cache.put(INDEX_URL, response.clone());
+      }
+      return response;
+    } catch (error) {
+      const cached = await caches.match(INDEX_URL);
+      if (cached) return cached;
+      return new Response(
+        "Vineys Reader is offline and no saved copy is available. Please reconnect and reload the page.",
+        { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } }
+      );
+    }
+  })());
 });
