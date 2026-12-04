@@ -85,9 +85,9 @@
   }
   .brand-logo {
     display:block;
-    width:178px;
+    width:300px;
     height:auto;
-    max-height:74px;
+    max-height:126px;
     object-fit:contain;
     object-position:left center;
     flex:0 0 auto;
@@ -95,9 +95,9 @@
   }
   .lock-brand-logo {
     display:block;
-    width:min(292px, 82vw);
+    width:min(390px, 88vw);
     height:auto;
-    max-height:142px;
+    max-height:184px;
     object-fit:contain;
     margin:0 auto 12px;
     filter: drop-shadow(0 3px 7px rgba(25,3,12,0.24));
@@ -590,10 +590,10 @@
   .goto-input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 
   @media (max-width: 520px) {
-    .brand-logo { width:150px; max-height:64px; }
+    .brand-logo { width:min(250px, 72vw); max-height:108px; }
     .brand { gap:1px; }
     .brand span.book-title { font-size:10px; }
-    .lock-brand-logo { width:min(270px, 82vw); max-height:128px; }
+    .lock-brand-logo { width:min(330px, 86vw); max-height:154px; }
     .lock-card { padding:22px 24px 26px; }
   }
 
@@ -664,7 +664,7 @@
   <div class="lock-screen" id="lockScreen">
     <div class="lock-card">
       <div class="lock-icon">&#128278;</div>
-      <img class="lock-brand-logo" src="hndrx-e-reader.png" alt="Hndrx e-reader logo">
+      <img class="lock-brand-logo" src="./hndrx-e-reader.png" alt="Hndrx e-reader logo">
       <p>Enter the access key from your purchase to start reading.</p>
       <input type="text" id="lockInput" placeholder="ACCESS KEY" autocomplete="off" autocapitalize="characters" spellcheck="false">
       <button class="unlock-btn" id="unlockBtn">Unlock my book</button>
@@ -681,7 +681,7 @@
 
   <div class="stage">
     <div class="topbar">
-      <div class="brand"><img class="brand-logo" src="hndrx-e-reader.png" alt="Hndrx e-reader"><span class="book-title" id="brandTitle">THE COLOURED BIBLE</span></div>
+      <div class="brand"><img class="brand-logo" src="./hndrx-e-reader.png" alt="Hndrx e-reader"><span class="book-title" id="brandTitle">THE COLOURED BIBLE</span></div>
       <div class="topbar-controls">
         <div class="btn-group" aria-label="Page layout">
           <button id="onePageBtn" aria-pressed="false">1 Page</button>
