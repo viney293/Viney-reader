@@ -1,14 +1,15 @@
-/* Vineys Reader service worker
+/* Hndrx e-reader service worker
    Keep this file beside index.html in the GitHub repository.
    Dynamic access data is deliberately never cached.
 */
 "use strict";
 
-const CACHE_NAME = "vineys-reader-v1";
+const CACHE_NAME = "hndrx-reader-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.json",
+  "./hndrx-e-reader.png",
   "./cover3d.jpg",
   "./cover.jpg",
   "./icons/favicon-16.png",
@@ -37,7 +38,9 @@ self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
     const names = await caches.keys();
     await Promise.all(names.map((name) => {
-      if (name.startsWith("vineys-reader-") && name !== CACHE_NAME) {
+      // Remove the previous Vineys cache and older Hndrx caches.
+      if ((name.startsWith("vineys-reader-") ||
+           name.startsWith("hndrx-reader-")) && name !== CACHE_NAME) {
         return caches.delete(name);
       }
     }));
@@ -52,15 +55,14 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
 
   // Never intercept external requests, access checks, or live JSON data.
-  // In particular, keys.json must always be fetched fresh so new/revoked
-  // access keys are not hidden by an old cached copy.
+  // In particular, keys.json must always be fetched fresh.
   if (url.origin !== self.location.origin) return;
   if (url.pathname.endsWith("/keys.json") ||
       url.pathname.endsWith("/articles.json") ||
       url.pathname.endsWith("/sw.js")) return;
 
-  // For page navigation, prefer the latest published reader. Use the
-  // cached page only when the visitor is offline.
+  // For page navigation, prefer the latest published reader.
+  // Use the cached page only when the visitor is offline.
   if (request.mode === "navigate") {
     event.respondWith((async () => {
       try {
@@ -72,10 +74,13 @@ self.addEventListener("fetch", (event) => {
         return response;
       } catch (_) {
         const cached = await caches.match("./index.html");
-        return cached || new Response("Vineys Reader is unavailable offline. Please reconnect and try again.", {
-          status: 503,
-          headers: { "Content-Type": "text/plain; charset=utf-8" }
-        });
+        return cached || new Response(
+          "Hndrx e-reader is unavailable offline. Please reconnect and try again.",
+          {
+            status: 503,
+            headers: { "Content-Type": "text/plain; charset=utf-8" }
+          }
+        );
       }
     })());
     return;

@@ -85,19 +85,22 @@
   }
   .brand-logo {
     display:block;
-    width:46px;
-    height:46px;
+    width:178px;
+    height:auto;
+    max-height:74px;
     object-fit:contain;
+    object-position:left center;
     flex:0 0 auto;
-    filter: drop-shadow(0 2px 4px rgba(60,15,25,0.22));
+    filter: drop-shadow(0 2px 5px rgba(90,12,34,0.18));
   }
   .lock-brand-logo {
     display:block;
-    width:132px;
-    height:132px;
+    width:min(292px, 82vw);
+    height:auto;
+    max-height:142px;
     object-fit:contain;
-    margin:0 auto 14px;
-    filter: drop-shadow(0 5px 10px rgba(35,4,12,0.32));
+    margin:0 auto 12px;
+    filter: drop-shadow(0 3px 7px rgba(25,3,12,0.24));
   }
   .brand {
     font-family: 'Libre Caslon Text', serif;
@@ -105,8 +108,11 @@
     color: var(--accent);
     font-size: 18px;
     display: flex;
-    align-items: baseline;
-    gap: 8px;
+    flex-direction:column;
+    align-items:flex-start;
+    justify-content:center;
+    gap:2px;
+    min-width:0;
   }
   .brand span.book-title {
     font-family: 'Inter', sans-serif;
@@ -302,7 +308,7 @@
   .page-content.title-page .t-subtitle { font-family:'Inter',sans-serif; font-size:14px; line-height:1.55; max-width:320px; opacity:0.8; margin-bottom:8px; }
   .page-content.title-page .t-rule { width:60px; height:1px; background:currentColor; opacity:0.35; margin:18px 0; }
   .page-content.title-page .t-sub { font-family:'Inter',sans-serif; font-size:12.5px; letter-spacing:0.1em; text-transform:uppercase; opacity:0.7; }
-  .page-content.end-page { display:flex; align-items:center; justify-content:center; height:100%; font-family:'Libre Caslon Text', serif; font-style:italic; font-size:22px; opacity:0.7; }
+  .page-content.end-page { display:flex; align-items:center; justify-content:center; height:100%; font-family:'Libre Caslon Text', serif; font-style:normal; font-size:22px; opacity:0.7; }
 
   .folio { position:absolute; bottom:18px; font-family:'Inter', sans-serif; font-size:11px; opacity:0.55; color: var(--accent); }
   .left-page .folio, .flip-face.back .folio { left:var(--pad-x); }
@@ -534,8 +540,8 @@
   }
   .frontispiece-text {
     font-family: 'Libre Caslon Text', serif;
-    font-style: italic;
-    font-weight: 700;
+    font-style: normal;
+    font-weight: 400;
     font-size: 25px;
     line-height: 1.5;
     text-align: center;
@@ -584,9 +590,11 @@
   .goto-input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 
   @media (max-width: 520px) {
-    .brand-logo { width:38px; height:38px; }
-    .brand { gap:7px; }
-    .lock-brand-logo { width:112px; height:112px; }
+    .brand-logo { width:150px; max-height:64px; }
+    .brand { gap:1px; }
+    .brand span.book-title { font-size:10px; }
+    .lock-brand-logo { width:min(270px, 82vw); max-height:128px; }
+    .lock-card { padding:22px 24px 26px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -2237,7 +2245,7 @@
     "This Book Is For:",
     "Warning:"
   ];
-  var BOOK_SCRIPTURE_IDX = [252, 253, 316, 317, 371, 372, 391, 392, 412, 413, 426, 427, 451, 452, 477, 478, 499, 500, 511, 512, 513, 536, 537, 556, 557, 577, 578, 591, 592, 605, 606, 630, 631, 651, 652, 673, 674, 768, 769, 787, 788, 814, 815, 831, 832, 862, 863, 946, 1010, 1011];
+  var BOOK_SCRIPTURE_IDX = [252, 253, 316, 317, 371, 372, 391, 392, 412, 413, 426, 427, 451, 452, 477, 478, 499, 500, 511, 512, 513, 536, 537, 556, 557, 577, 578, 591, 592, 605, 606, 630, 631, 651, 652, 673, 674, 768, 769, 787, 788, 814, 815, 831, 832, 862, 863];
   var FRONTISPIECE_VERSES = [
     "In the beginning, the ships came, and the peoples of this coast were scattered like seed.",
     "Out of catastrophe and thunder, nature joined the Khoi, the San, Europe and the East.",
