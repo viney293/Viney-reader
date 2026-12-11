@@ -3,12 +3,12 @@
    Dynamic access data (keys.json, articles.json) is deliberately never cached.
 
    HOW TO FORCE EVERYONE TO GET NEW FILES:
-   Change CACHE_NAME below (v4 -> v5 etc.) whenever you change the logo,
+   Change CACHE_NAME below (v5 -> v6 etc.) whenever you change the logo,
    cover or icons. Visitors then pick up the new files on their next visit.
 */
 "use strict";
 
-const CACHE_NAME = "hndrx-reader-v4";
+const CACHE_NAME = "hndrx-reader-v5";
 const APP_SHELL = [
   "./",
   "./index.html",
