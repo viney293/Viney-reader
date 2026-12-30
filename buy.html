@@ -111,7 +111,7 @@
   <div class="card">
     <h1 id="bookTitle">The Coloured Bible</h1>
     <p>Get instant access in Vineys Reader. Pay securely via PayFast, then read straight away.</p>
-    <div class="price" id="priceDisplay">R110<span>once-off, ZAR</span></div>
+    <div class="price" id="priceDisplay">R50<span>once-off, ZAR</span></div>
     <div id="payfastBlock">
       <input type="email" id="emailInput" placeholder="you@example.com" autocomplete="email">
       <button id="payBtn">Pay with PayFast</button>
@@ -140,7 +140,7 @@
   // price is whatever BOOK_PRICE_ZAR is set to in the Worker's environment
   // variables. Keep these two in sync by hand.
   document.getElementById("bookTitle").textContent = "The Coloured Bible";
-  document.getElementById("priceDisplay").innerHTML = "R110<span>once-off, ZAR</span>";
+  document.getElementById("priceDisplay").innerHTML = "R50<span>once-off, ZAR</span>";
 
   // ---- Payment options ----
   // PayFast: leave false until PayFast has verified your account, otherwise
@@ -155,7 +155,7 @@
     accountType: "",     // e.g. "Savings"
     whatsapp: "27734296001"
   };
-  var PRICE_TEXT = "R110";
+  var PRICE_TEXT = "R50";
 
   (function setupOptions(){
     var hasEft = !!EFT.accountNumber;
